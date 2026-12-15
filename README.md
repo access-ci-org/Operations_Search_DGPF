@@ -8,14 +8,14 @@ Used in https://search-pilot.operations.access-ci.org
 
 ### 1. Python environment
 
-Use **Python 3.10** (the `Pipfile` pins it; 3.10 is the version tested here). Newer interpreters such as 3.15 fail to build the `screen` package pulled in by `django-admin`.
+Use **Python 3.10** (the `Pipfile` pins it; 3.10 is the version tested here). Newer interpreters such as 3.15 can fail to build older C-extension dependencies.
 
 With [uv](https://docs.astral.sh/uv/) (tested):
 
 ```bash
 uv venv --python 3.10 .venv
 source .venv/bin/activate
-uv pip install django-admin django-globus-portal-framework "psycopg2==2.9.*" pytz pandas
+uv pip install "django-globus-portal-framework==0.4.*" "psycopg2==2.9.*" "pandas==2.3.*"
 ```
 
 Or with pipenv, but only if it is not already inside another virtualenv and it uses Python 3.10:
