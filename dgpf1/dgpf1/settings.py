@@ -171,7 +171,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-STATIC_ROOT = BASE_DIR / 'static'
+# Deployments set STATIC_ROOT in the config file; local runs fall back to ./static
+STATIC_ROOT = CONF.get('STATIC_ROOT') or BASE_DIR / 'static'
 STATICFILES_DIRS = [BASE_DIR / 'staticfiles']
 
 # Default primary key field type
@@ -298,16 +299,18 @@ SEARCH_INDEXES = {
         'name': 'ACCESS Software Catalog - Beta catalog v4',
         'uuid': '3cc4aeec-55a5-4cd6-96d1-8531aef88e83',
         'facets': [
-            {'name': 'Category', 'field_name': 'Category'},
+            {'name': 'System', 'field_name': 'Info_GroupName'},
+            {'name': 'Resource', 'field_name': 'Info_ResourceName', 'size': 25},
+            {'name': 'Organization', 'field_name': 'Organization_Name', 'size': 25},
             {'name': 'Keywords', 'field_name': 'Keywords'},
-            {'name': 'Support Status', 'field_name': 'SupportStatus'},
-            {'name': 'Organization', 'field_name': 'Organization_Name'},
-            {'name': 'Resource Group', 'field_name': 'Info_GroupName'},
-            {'name': 'Resource', 'field_name': 'Info_ResourceName'},
+            {'name': 'Last updated', 'field_name': 'CreationTime',
+             'type': 'date_histogram', 'date_interval': 'month'},
+            {'name': 'Category', 'field_name': 'Category'},
+            # {'name': 'Support Status', 'field_name': 'SupportStatus'},  # always 'production'
         ],
         'facet_modifiers': [
-           'globus_portal_framework.modifiers.facets.drop_empty',
-           # 'dgpf1.facet_modifiers.combine_info_group',
+            'globus_portal_framework.modifiers.facets.drop_empty',
+            'dgpf1.facet_modifiers.software_v4_facets',
         ],
         'fields': [
             ('title', software_title),

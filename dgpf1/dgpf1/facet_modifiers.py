@@ -32,3 +32,34 @@ def combine_info_group(facets: list) -> list:
             facet["name"] = "Resource Group"
         combined.append(facet)
     return combined
+
+
+SOFTWARE_V4_FACET_ORDER = [
+    "Info_GroupName",
+    "Info_ResourceName",
+    "Organization_Name",
+    "Keywords",
+    "CreationTime",
+]
+
+
+def software_v4_facets(facets: list) -> list:
+    """Tidy the access-software-v4 facets: drop junk buckets and order the
+    facets from most to least useful for narrowing a search."""
+    tidied = []
+    for facet in facets:
+        facet = dict(facet)
+        if facet.get("buckets"):
+            facet["buckets"] = [
+                b for b in facet["buckets"]
+                if str(b.get("value", "")).strip() not in ("", "undefined")
+            ]
+        tidied.append(facet)
+
+    def sort_key(facet):
+        name = facet["field_name"]
+        if name in SOFTWARE_V4_FACET_ORDER:
+            return SOFTWARE_V4_FACET_ORDER.index(name)
+        return len(SOFTWARE_V4_FACET_ORDER)
+
+    return sorted(tidied, key=sort_key)
