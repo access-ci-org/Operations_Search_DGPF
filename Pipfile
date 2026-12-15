@@ -4,13 +4,13 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 
 [dev-packages]
+pytest = "*"
+pytest-django = "*"
 
 [packages]
-django-admin = "*"
-django-globus-portal-framework = "*"
+django-globus-portal-framework = "==0.4.*"
 psycopg2 = "==2.9.*"
-pytz = "*"
-pandas = "*"
+pandas = "==2.3.*"
 
 [requires]
 python_version = "3.10"

@@ -1,0 +1,132 @@
+{% extends 'globus-portal-framework/v2/detail-base.html' %}
+{% load urldecode %}
+
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a class="h5" href="{% url 'index-selection' %}">{{globus_portal_framework.project_title}}</a></li>
+<li class="breadcrumb-item"><a class="h5" href="{% url 'search' globus_portal_framework.index %}">{{globus_portal_framework.index_data.name}}</a></li>
+<li class="breadcrumb-item active"><a class="h5">{{title|default:'Software Detail'}}</a></li>
+{% endblock %}
+
+
+{% block detail_body %}
+{% with i=general_info %}
+
+<div class="row">
+  <div class="col-md-12">
+
+    {% block detail_search_content %}
+
+    {# ---- Header ---- #}
+    <div class="mb-4">
+      <h2 class="mb-1">
+        {{ i.Name|default:title|default:'Software' }}
+        {% if i.Version %}<small class="text-muted ml-2">{{ i.Version }}</small>{% endif %}
+      </h2>
+      <div class="mb-2">
+        {% if i.SupportStatus %}<span class="badge badge-success">{{ i.SupportStatus|title }}</span>{% endif %}
+        {% if i.HandleType %}<span class="badge badge-secondary">{{ i.HandleType }}</span>{% endif %}
+        {% if i.Default %}<span class="badge badge-info">Default version</span>{% endif %}
+        {% if i.Category %}<span class="badge badge-light border">{{ i.Category }}</span>{% endif %}
+        {% for k in i.Keywords %}<span class="badge badge-light border mr-1">{{ k }}</span>{% endfor %}
+      </div>
+      {% if i.Description and i.Description|slice:":6" != "ERROR:" %}<p class="lead">{{ i.Description }}</p>{% endif %}
+    </div>
+
+    {# ---- Module / handle name ---- #}
+    {% if i.HandleKey %}
+    <div class="card mb-4 border-primary">
+      <div class="card-body py-3">
+        <div class="small text-muted mb-1">
+          {% if i.HandleType == "module" %}Module name{% else %}Handle{% endif %}{% if i.Info_ResourceName %} on {{ i.Info_ResourceName }}{% endif %}
+        </div>
+        <code class="h5">{{ i.HandleKey }}</code>
+        {% if i.HandleType == "module" %}
+        <div class="small text-muted mt-2">
+          Modules are typically loaded with <code>module load</code> followed by this name. Check the resource's documentation for any prerequisite modules.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+
+      {# ---- Where it runs ---- #}
+      <div class="col-md-6 mb-4">
+        <div class="card h-100">
+          <div class="card-header font-weight-bold">Where it runs</div>
+          <ul class="list-group list-group-flush">
+            {% if i.Info_ResourceName %}<li class="list-group-item"><div class="small text-muted">Resource</div>{{ i.Info_ResourceName }}</li>{% endif %}
+            {% if i.Info_GroupName %}<li class="list-group-item"><div class="small text-muted">Resource Group</div>{{ i.Info_GroupName }}</li>{% endif %}
+            {% if i.Organization_Name %}<li class="list-group-item"><div class="small text-muted">Organization</div>{{ i.Organization_Name }}</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+
+      {# ---- About ---- #}
+      <div class="col-md-6 mb-4">
+        <div class="card h-100">
+          <div class="card-header font-weight-bold">About</div>
+          <ul class="list-group list-group-flush">
+            {% if i.Version %}<li class="list-group-item"><div class="small text-muted">Version</div>{{ i.Version }}</li>{% endif %}
+            {% if i.URL %}<li class="list-group-item"><div class="small text-muted">Website</div><a href="{{ i.URL }}" target="_blank" rel="noopener noreferrer">{{ i.URL }}</a></li>{% endif %}
+            {% if i.SupportContact %}<li class="list-group-item"><div class="small text-muted">Support</div><a href="{{ i.SupportContact }}" target="_blank" rel="noopener noreferrer">{{ i.SupportContact }}</a></li>{% endif %}
+            {% if i.CreationTime %}<li class="list-group-item"><div class="small text-muted">Last updated</div>{{ i.CreationTime|slice:":10" }}</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    {# ---- Everything else, collapsed ---- #}
+    <style>
+      #toggleAllFields { font-weight: 600; text-align: left; background: #f1f5fa; color: #1f3a5f; border: 1px solid #cfd8e3; padding: .9rem 1.25rem; }
+      #toggleAllFields:hover { background: #e6edf6; }
+      #toggleAllFields:focus { box-shadow: 0 0 0 .2rem rgba(31, 58, 95, .25); outline: none; }
+      #toggleAllFields:not(.collapsed) { background: #1f3a5f; color: #fff; border-color: #1f3a5f; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+      #toggleAllFields .chevron { transition: transform .2s; }
+      #toggleAllFields:not(.collapsed) .chevron { transform: rotate(180deg); }
+    </style>
+    <div class="mb-4 shadow-sm" id="technicalDetails">
+      <button id="toggleAllFields" class="btn btn-block d-flex justify-content-between align-items-center collapsed" type="button" data-toggle="collapse" data-target="#allFields" aria-expanded="false" aria-controls="allFields">
+        <span><i class="fas fa-list mr-2"></i>All fields and Globus Search metadata</span>
+        <i class="fas fa-chevron-down chevron"></i>
+      </button>
+      <div id="allFields" class="collapse border border-top-0 rounded-bottom">
+        <div>
+          <div class="p-3">
+            <table class="table table-sm table-striped table-bordered">
+              <tbody>
+              {% for item in detail_result_display_fields %}
+                {% if item.value %}
+                <tr>
+                  <td class="font-weight-bold text-nowrap" style="width:30%">{{ item.display_name }}</td>
+                  <td class="text-break" style="word-break:break-word">
+                    {% if item.field_name == "URL" %}
+                      <a href="{{ item.value }}" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+                    {% elif item.is_list %}
+                      <ul class="mb-0 pl-3">{% for v in item.value %}<li>{{ v }}</li>{% endfor %}</ul>
+                    {% else %}
+                      {{ item.value }}
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+              </tbody>
+            </table>
+            {% include 'globus-portal-framework/v2/components/detail-globus-search-metadata.html' %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">&larr; Back to results</a>
+
+    {% endblock %}
+
+  </div>
+</div>
+
+{% endwith %}
+{% endblock %}

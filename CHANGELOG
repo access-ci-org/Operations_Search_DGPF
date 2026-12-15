@@ -1,3 +1,13 @@
+v0.12.0 2026-12-15 Steve
+  - Add access-software-v4 search index (ACCESS Software Catalog beta v4) with its own result cards and detail page, kept to that index through template_override_dir
+  - Facets for the software index: System, Resource, Organization, Keywords and a monthly Last updated histogram; software_v4_facets modifier drops empty/undefined values and orders the facets
+  - Show a fallback for empty descriptions and hide module-file error text in descriptions
+  - Add urldecode template filter and show decoded subjects on detail pages
+  - Fix favicon view crash when STATIC_ROOT is a Path; STATIC_ROOT is read from the config file again, defaulting to ./static
+  - Remove stray debug row from the shared detail metadata template
+  - Dependencies: drop unused django-admin and pytz, pin django-globus-portal-framework to 0.4.* and pandas to 2.3.*, add pytest-django as a dev dependency
+  - Add data-quality-report.md for the software index, from MCP tools installed using Claude
+
 v0.11.0 2024-11-11 Zilu
   - Move download button next to Results label, number html rows from 1, give download files meaningfull names
 
